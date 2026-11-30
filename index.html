@@ -22,6 +22,47 @@
       <h2>5 週後我要做到</h2>
       <p>自己做出三頁可以貼的介面</p>
     </section>
+    <section aria-labelledby="checkin-title">
+      <h2 id="checkin-title">我的練習紀錄</h2>
+      <button id="complete-button" type="button">今天練習完成</button>
+      <p id="checkin-status" role="status">還沒有打卡紀錄，完成練習就按一下吧。</p>
+      <ul id="checkin-dates"></ul>
+    </section>
   </main>
+  <script>
+    const storageKey = 'practice-page-dates';
+    const status = document.getElementById('checkin-status');
+    const list = document.getElementById('checkin-dates');
+    let dates = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(saved)) dates = [...new Set(saved.filter(date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)))];
+    } catch (_) { /* 儲存空間無法使用時，仍可在本次開啟中打卡。 */ }
+
+    function renderDates() {
+      list.replaceChildren();
+      dates.slice().sort().reverse().forEach(date => {
+        const item = document.createElement('li');
+        item.textContent = date + ' 練習完成';
+        list.appendChild(item);
+      });
+      if (dates.length) status.textContent = '已記錄 ' + dates.length + ' 天練習。';
+    }
+
+    document.getElementById('complete-button').addEventListener('click', () => {
+      const now = new Date();
+      const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+      const alreadyRecorded = dates.includes(today);
+      if (!alreadyRecorded) dates.push(today);
+      renderDates();
+      status.textContent = alreadyRecorded ? '今天已經打卡了：' + today : '今天練習完成：' + today;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(dates));
+      } catch (_) {
+        status.textContent += '（瀏覽器無法儲存，這次關閉頁面後紀錄會消失。）';
+      }
+    });
+    renderDates();
+  </script>
 </body>
 </html>
