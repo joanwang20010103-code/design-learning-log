@@ -14,6 +14,10 @@
 .credit{height:30px}.credit a{font-size:14px}.credit span{font-size:12px}
 @media(max-width:370px){.credit span{display:none}}
 @media(min-width:651px){main{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}main>*{grid-column:1/-1}.grid{display:contents}.grid>div{grid-column:1;grid-row:4/6}.grid>.blue{grid-column:2;grid-row:4}main>section{grid-column:2;grid-row:5;min-width:0;align-self:start}}
+#viewer{margin:0;padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--ink);cursor:zoom-out}
+#viewer img{width:100%;height:100%;object-fit:contain}
+body:has(dialog[open]){overflow:hidden}
+.shot{cursor:zoom-in}
 </style></head><body><main>
 <header><small>眼睛觀察 × 雙手實作 · 從跟著做，到自己完成</small><h1>你的手機介面練習室</h1><p>每天 23 分鐘，五週完成三頁能展示的手機介面。</p><span class="pill">第一步：把按鈕對齊</span></header>
 <p id="notice" role="status" aria-live="polite"></p>
@@ -22,7 +26,7 @@
 <aside class="card inspiration">
   <div class="issue">介面選集　/　01 <span>10 件作品</span></div>
   <h2>手機設計靈感</h2>
-  <small id="helpWall">上下滑動看更多，點站名開啟原站。</small>
+  <small id="helpWall">點圖放大，再點收回。上下滑動看更多。</small>
   <div id="wall" tabindex="0" aria-label="手機首頁參考"></div>
   <small>手機截圖取自 <a href="https://screenrove.com/mobile/home" target="_blank" rel="noopener">Screenrove</a></small>
 </aside></div><aside class="card blue" style="align-self:start"><h2>今天的足跡</h2><p id="stats"></p><progress id="dailyProgress" max="3" value="0" aria-label="今日完成題數，目標三題"></progress><p class="muted">先完成三題，再把同樣的原則帶到 Figma。</p></aside></div>
@@ -67,6 +71,10 @@ const picks=[
  ['Notion','www.notion.com','留白節奏'],['Framer','www.framer.com','字級對比'],
  ['Slack','slack.com','主按鈕'],['Miro','miro.com','圖文比例']
 ];
+const viewer=document.createElement('dialog');
+viewer.setAttribute('aria-label','手機首頁大圖，點一下收回');
+viewer.id='viewer';document.body.append(viewer);
+viewer.onclick=()=>viewer.close();
 const wall=$('wall');
 for(const [name,host,focus] of picks){
  const card=document.createElement('article'),shot=document.createElement('button');
@@ -75,7 +83,9 @@ for(const [name,host,focus] of picks){
  tag.textContent=focus;credit.className='credit';credit.append(link,tag);
  image.alt=name+' 手機首頁';image.src='https://screenrove.com/captures/thumbs-md/'+name.toLowerCase()+'-mobile-home.webp';
  image.onerror=()=>{shot.textContent='查看 '+name+' 原站';shot.onclick=()=>link.click()};
- shot.className='shot';shot.append(image);shot.onclick=()=>link.click();
+ shot.className='shot';shot.append(image);shot.onclick=()=>{
+   viewer.replaceChildren(image.cloneNode());viewer.showModal();
+ };
  card.append(shot,credit);wall.append(card);
 }
 new ResizeObserver(()=>{wall.style.height=(2*wall.firstElementChild.getBoundingClientRect().height+14)+'px'}).observe(wall.firstElementChild);
